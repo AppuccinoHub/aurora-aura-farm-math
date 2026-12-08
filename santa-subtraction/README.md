@@ -6,12 +6,12 @@ A Christmas phone game that teaches **subtraction with compensation** (for examp
 
 ## Levels
 
-1. Which number changes? (the number being taken away, and how far it is to the friendly ten)
-2. Easy take-away (subtracting a friendly ten)
-3. Too many? Give back! (the handout's "Another Look" steps)
-4. Too few? Take more! (the handout's number-card arrow diagram)
-5. Same change rule (she decides + or − herself)
-6. Head elf (typed answers, story problems, harder numbers)
+1. Why friendly numbers? (the elf counts one at a time; she sends whole trays instead, then brings the extras back)
+2. Too many? Give back! (handout steps; she taps the extra dumplings back home, so the last step is plus)
+3. Give back on your own (the handout's arrow diagram)
+4. Too few? Send more! (she taps dumplings to send to Santa, so the last step is minus)
+5. Send more on your own (the handout's number cards)
+6. Too many or too few? (she decides, then fixes it; includes the hats story problem)
 
 The game adapts: 3 perfect answers in a row skip ahead, and 2 or more misses on a problem add an extra practice problem. Press and hold the lock button for the grown-ups menu (scores for each skill, jump to a level, sound, start over).
 

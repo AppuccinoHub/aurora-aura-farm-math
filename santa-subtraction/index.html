@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Santa’s Subtraction Shop</title>
-<meta name="claude:search" content="A Christmas phone game that teaches second graders subtraction with compensation, step by step, in the same layout as their math handout: friendly numbers, the arrow diagram, and number cards. An elf in a Santa hat reads everything aloud while the child fills Santa's dumpling orders. Six levels get harder as the child goes, adapt to mistakes, and end with a certificate.">
+<meta name="claude:search" content="A Christmas phone game that teaches second graders subtraction with compensation: first why friendly numbers are faster, then giving extras back and sending more, in the same layout as their math handout. An elf in a Santa hat reads everything aloud while the child fills Santa's dumpling orders. Six levels get harder as the child goes, adapt to mistakes, and end with a certificate.">
 <meta name="author" content="Assunta Scotto">
 <meta name="copyright" content="© 2026 Assunta Scotto. All rights reserved. Original work created December 7, 2026.">
 <meta name="creator" content="Assunta Scotto">
@@ -144,42 +144,54 @@ h2{margin:0;font:700 28px/1.1 Fredoka,sans-serif;color:var(--ink);text-wrap:bala
   <div class="lights" id="lights" aria-hidden="true"></div>
   <main id="app" aria-live="polite"></main>
 </div>
+<style>
+.sheet{font-size:22px;gap:6px}
+.sheet .box{height:38px;min-width:50px}
+.line small{font-size:15px}
+.hl{color:var(--red2)}
+button.tray{font:inherit;cursor:pointer;width:100%}
+button.tray.tap{animation:glow 1.4s ease-in-out infinite}
+button.d{padding:0;cursor:pointer}
+.big.tap{width:46px;height:38px;font-size:13px}
+.prog{font:700 20px Fredoka,sans-serif;color:#FFE9A8;text-align:center}
+.btn.wide{font-size:19px}
+.count.slow{background:var(--red)}
+</style>
 <script>
 {
 /* Santa's Subtraction Shop · © 2026 Assunta Scotto. All rights reserved.
    Original game design, story, and code by Assunta Scotto, created December 7, 2026. */
 const KID = 'Auri';                  // child's name, change here
-const SAVE_KEY = 'acm_v1';
+const SAVE_KEY = 'acm_v2';
 console.log('%cSanta’s Subtraction Shop · © 2026 Assunta Scotto · original creator · created 12/07/2026', 'color:#D62828;font-weight:bold;font-size:13px');
 
 /* ---------- levels ---------- */
 const HATS = {text:'A store had 45 hats for sale. On Friday, 26 hats were still for sale. How many hats sold?', unit:'hats', ch:['45 + 26','45 − 26','26 − 45'], hint:'The store started with 45. Some sold and 26 were left. Sold means taken away: 45 − 26.'};
-const COOKIES = {text:'Mrs. Claus baked 72 cookies. The elves ate 34 of them. How many cookies are left?', unit:'cookies', ch:['72 − 34','34 − 72','72 + 34'], hint:'She started with 72. The elves ate 34. Ate means taken away: 72 − 34.'};
 const LV = [
-  {title:'Which number changes?', intro:`Hi ${KID}! Welcome to Santa's Subtraction Shop! First, the secret: we only change the number we TAKE AWAY. We make it a friendly number that ends in zero.`,
-   list:[[64,27],[53,28],[81,52],[72,39],[63,31]], extra:[[45,19],[92,53]]},
-  {title:'Easy take-away', intro:'Friendly numbers end in zero. Taking away a friendly number is easy. Just send whole trays of 10!',
-   list:[[64,30],[81,50],[75,40],[93,60]], extra:[[57,20],[86,40]]},
-  {title:'Too many? Give back!', intro:'Here are the steps from your homework! We take away a friendly number. If we took away too many, Santa gives some back.',
-   list:[[64,27],[72,39],[55,28],[83,47]], extra:[[47,18],[91,59]]},
-  {title:'Too few? Take more!', intro:'Now the number cards from your homework! If we took away too few, we take away a few more.',
-   list:[[81,52],[63,31],[74,41],[92,53]], extra:[[71,32],[85,41]]},
-  {title:'Same change rule', intro:'Here is the magic rule: whatever we do to the number we take away, we do the SAME to the answer! Plus goes with plus. Minus goes with minus.',
-   list:[[62,38],[71,42],[84,29],[93,61],[56,27],[65,33]], extra:[[73,48],[54,22]]},
-  {title:'Head elf', intro:`You are the head elf now, ${KID}! Type your own answers. Some are story problems. Tap the speaker if you need help.`,
-   list:[[69,37],[81,46],[45,26,HATS],[93,78],[72,34,COOKIES],[82,49]], extra:[[77,38],[61,23]]}
+  {kind:'why',   title:'Why friendly numbers?', intro:`Hi ${KID}! Welcome to Santa's Subtraction Shop! Santa orders dumplings, and we send them. Let's find the FAST way to do it!`,
+   list:[[64,27],[53,28],[72,39]], extra:[]},
+  {kind:'back',  title:'Too many? Give back!', intro:'Now let’s use the steps from your homework. We send whole trays, and if we sent too many, the extras come back home.',
+   list:[[55,28],[83,47],[91,59],[46,19]], extra:[[37,18],[64,29]]},
+  {kind:'back2', title:'Give back on your own', intro:'Now the arrow from your homework! Same idea: send trays, then the extras come back home.',
+   list:[[62,38],[84,29],[47,18],[73,48]], extra:[[51,28],[95,47]]},
+  {kind:'more',  title:'Too few? Send more!', intro:'Something new! Sometimes we send Santa too FEW. Then we send a few more, and our shop has less.',
+   list:[[81,52],[63,31],[74,41],[92,53]], extra:[[62,41],[83,52]]},
+  {kind:'more2', title:'Send more on your own', intro:'Now the number cards from your homework! Find the right card for each box.',
+   list:[[71,32],[85,41],[54,22],[93,61]], extra:[[76,43],[58,31]]},
+  {kind:'mix',   title:'Too many or too few?', intro:`You're almost a head elf, ${KID}! Now YOU decide: did Santa get too many or too few?`,
+   list:[[65,33],[56,27],[82,49],[45,26,HATS],[69,37],[94,58]], extra:[[77,38],[61,23]]}
 ];
-const SKILLS = {which:'Which number to change', ten:'Finding the friendly number', easy:'Easy take-away (tens)', dir:'Which way to fix (+ or −)', final:'Last step', word:'Story problems'};
+const SKILLS = {ten:'Finding the friendly number', easy:'Easy take-away (tens)', dir:'Too many or too few?', final:'Last step (+ or −)', word:'Story problems'};
 
-const S = {screen:'title', lvl:0, idx:0, queue:[], streak:0, extra:0, stars:0, done:[], stats:{}, sound:true, line:'', fresh:false, panel:false, starPop:false, bad:null, P:null};
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s){ S.lvl = s.lvl|0; S.idx = s.idx|0; S.stars = s.stars|0; S.done = Array.isArray(s.done) ? s.done : []; S.stats = s.stats || {}; S.sound = s.sound !== false; } } catch (e) {}
-function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({lvl:S.lvl, idx:S.idx, stars:S.stars, done:S.done, stats:S.stats, sound:S.sound})); } catch (e) {} }
+const S = {screen:'title', lvl:0, idx:0, queue:[], streak:0, extra:0, stars:0, done:[], stats:{}, sound:true, line:'', fresh:false, panel:false, starPop:false, bad:null, P:null, slowN:0, timer:null};
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s){ S.lvl = s.lvl|0; S.stars = s.stars|0; S.done = Array.isArray(s.done) ? s.done : []; S.stats = s.stats || {}; S.sound = s.sound !== false; } } catch (e) {}
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({lvl:S.lvl, stars:S.stars, done:S.done, stats:S.stats, sound:S.sound})); } catch (e) {} }
 
 /* ---------- sound and voice ---------- */
 let ctx = null, voice = null;
 function audio(){ try { if (!ctx){ const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {} return ctx; }
 function tones(fs, step, type, vol){ const c = audio(); if (!c || !S.sound) return; try { fs.forEach((f, i) => { if (!f) return; const o = c.createOscillator(), g = c.createGain(); o.type = type || 'triangle'; o.frequency.value = f; const t = c.currentTime + i*step; g.gain.setValueAtTime(vol || .18, t); g.gain.exponentialRampToValueAtTime(.001, t + step*.95); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + step); }); } catch (e) {} }
-const ding = () => tones([784, 1047], .12), buzz = () => tones([220, 185], .14, 'sine', .14), click = () => tones([660], .05, 'sine', .08);
+const ding = () => tones([784, 1047], .12), buzz = () => tones([220, 185], .14, 'sine', .14), tick = () => tones([520], .04, 'sine', .05), whoosh = () => tones([440, 660, 880], .06, 'triangle', .12);
 const jingle = () => tones([659,659,659,0,659,659,659,0,659,784,523,587,659], .16);
 function pickVoice(){ try { const vs = speechSynthesis.getVoices(); voice = vs.find(v => /Samantha|Karen|Moira|Google US English/.test(v.name)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; } catch (e) {} }
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
@@ -203,106 +215,135 @@ const countBack = (m, n) => Array.from({length:n}, (_, i) => m - i - 1).join(', 
 const tensBack  = (a, T) => Array.from({length:T/10}, (_, i) => a - 10*(i + 1)).join(', ');
 const midCh = m => uniq([m, m + 10, m >= 10 ? m - 10 : m + 20]);
 
-function build(lvl, item){
+function build(lvl, item, first){
+  const kind = LV[lvl].kind;
   const [a, b, word] = item, T = Math.round(b/10)*10, d = T - b, n = Math.abs(d), back = d > 0, mid = a - T, ans = a - b;
-  const sg = back ? '+' : '−', adj = sg + n, anti = (back ? '−' : '+') + n;
-  const P = {lvl, a, b, T, n, back, mid, ans, adj, anti, word, filled:{}, si:0, miss:0, sm:0, typed:'', used:[], pic:false, done:false};
-  const lo = Math.floor(b/10)*10;
+  const sg = back ? '+' : '−';
+  const P = {lvl, kind, a, b, T, n, back, mid, ans, sg, word, filled:{}, si:0, miss:0, sm:0, used:[], pic:false, done:false, gone:0, moved:0};
+  const lo = Math.floor(b/10)*10, trays = T/10;
   const nearHint = `${b} is between ${lo} and ${lo + 10}. It is closer to ${T}.`;
-  const nHint = back ? `Count up from ${b} to ${T}: ${countOn(b, n)}. That's ${n} hops.` : `Count down from ${b} to ${T}: ${countBack(b, n)}. That's ${n} hops.`;
+  const nHint = back ? `Count up from ${b} to ${T}: ${countOn(b, n)}. That's ${n}.` : `Count down from ${b} to ${T}: ${countBack(b, n)}. That's ${n}.`;
   const midHint = `Count back by tens from ${a}: ${tensBack(a, T)}.`;
-  const finHint = back ? `Start at ${mid} and count on ${n}: ${countOn(mid, n)}.` : `Start at ${mid} and count back ${n}: ${countBack(mid, n)}.`;
-  const dirAdj = back ? `We went UP from ${b} to ${T}. Up means plus: ${adj}.` : `We went DOWN from ${b} to ${T}. Down means minus: ${adj}.`;
-  const dirFix = `Same change rule! We did ${adj} to ${b}, so we do ${adj} to the answer.` + (back ? ` We took away ${n} too many, so Santa gives ${n} back.` : ` We took away ${n} too few, so we take away ${n} more.`);
+  const finHint = back ? `${n} came back home, so our shop gets more. Start at ${mid} and count on: ${countOn(mid, n)}.` : `We sent ${n} more, so our shop has less. Start at ${mid} and count back: ${countBack(mid, n)}.`;
   const finCh = uniq([ans, back ? ans - 2*n : ans + 2*n, ans + 1]);
-  const nBase = Math.max(1, n - 1);
+  const nB = Math.max(1, n - 1), nCh = [nB, nB + 1, nB + 2];
   const st = [];
-  if (lvl === 0){
-    st.push({id:'which', input:'ab', answer:b, skill:'which', say:`${a} take away ${b}. Which number do we change into a friendly number? Tap it!`, hint:`We only change the number we take away. That's ${b}, the second number.`});
-    st.push({id:'T', input:'choice', ch:[T - 10, T, T + 10], answer:T, skill:'ten', say:`Yes! We change ${b}. Which friendly number is ${b} close to?`, hint:nearHint});
-    st.push({id:'n', input:'choice', ch:[nBase, nBase + 1, nBase + 2], answer:n, skill:'ten', say:back ? `Yes, ${T}! ${b} plus what makes ${T}?` : `Yes, ${T}! ${b} minus what makes ${T}?`, hint:nHint});
-    st.push({id:'mid', input:'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Yes, ${n}! Now the easy part. Taking away ${T} is easy. ${a} take away ${T} is?`, hint:midHint});
-    st.push({id:'final', input:'choice', ch:finCh, answer:ans, skill:'final', say:back ? `Yes! But we only wanted to take away ${b}, and we took away ${T}. That's ${n} too many, so we give ${n} back. ${mid} plus ${n} is?` : `Yes! But we wanted to take away ${b}, and we only took away ${T}. That's ${n} too few, so we take away ${n} more. ${mid} minus ${n} is?`, hint:finHint});
-  } else if (lvl === 1){
-    st.push({id:'mid', input:'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Our shop has ${a} dumplings. Santa wants ${b}. That's ${b/10} whole trays. ${a} take away ${b} is?`, hint:midHint});
-  } else if (lvl === 2){
-    st.push({id:'T', input:'choice', ch:[T - 10, T, T + 10], answer:T, skill:'ten', say:`${a} take away ${b}. Our shop has ${a}. Santa wants ${b}. Which friendly number is ${b} close to?`, hint:nearHint});
-    st.push({id:'n', input:'choice', ch:[nBase, nBase + 1, nBase + 2], answer:n, skill:'ten', say:`Yes! ${b} plus what makes ${T}?`, hint:nHint});
-    st.push({id:'mid', input:'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Yes! Taking away ${T} is easy. ${a} take away ${T} is?`, hint:midHint});
-    st.push({id:'final', input:'choice', ch:finCh, answer:ans, skill:'final', say:`Yes! But Santa wanted ${b}, and we took away ${T}. That's ${n} too many! Santa gives ${n} back. ${mid} plus ${n} is?`, hint:finHint});
-  } else if (lvl === 3){
+  const S_T    = say => ({id:'T', input:'choice', ch:[T - 10, T, T + 10], answer:T, skill:'ten', say, hint:nearHint});
+  const S_N    = say => ({id:'n', input:'choice', ch:nCh, answer:n, skill:'ten', say, hint:nHint});
+  const S_TRAY = say => ({id:'trays', input:'trays', skill:null, say, q:`Tap ${trays} trays`});
+  const S_MID  = say => ({id:'mid', input:'choice', ch:midCh(mid), answer:mid, skill:'easy', say, hint:midHint});
+  const S_BACK = say => ({id:'extras', input:'backone', skill:null, say, q:`Tap the ${n} extra dumplings`});
+  const S_SEND = say => ({id:'sendmore', input:'sendone', skill:null, say, q:`Tap ${n} dumplings to send`});
+  const S_FIN  = say => ({id:'final', input:'choice', ch:finCh, answer:ans, skill:'final', say, hint:finHint});
+  if (kind === 'why'){
+    if (first) st.push({id:'slow', input:'slow', skill:null, say:`Santa wants ${b} dumplings. Watch me take them away one at a time!`});
+    st.push(S_TRAY(first ? `Phew! That took forever! Here's the FAST way. ${b} is close to ${T}. Tap ${trays} whole trays to send Santa ${T}!` : `Santa wants ${b}. Remember the fast way! ${b} is close to ${T}. Tap ${trays} whole trays.`));
+    st.push(S_MID(`So fast! How many dumplings are left in our shop? ${a} take away ${T} is?`));
+    st.push(S_BACK(`Oops! Santa only wanted ${b}, but we sent ${T}. That's ${n} extra! Tap the extra dumplings to bring them back home.`));
+    st.push(S_FIN(`${n} came back home, so our shop gets MORE. That's plus! ${mid} plus ${n} is?`));
+  } else if (kind === 'back'){
+    st.push(S_T(`Santa wants ${b}. Which friendly number is ${b} close to?`));
+    st.push(S_N(`Yes! ${b} plus what makes ${T}?`));
+    st.push(S_TRAY(`Yes! Now send Santa ${T}. Tap ${trays} whole trays.`));
+    st.push(S_MID(`How many are left in our shop? ${a} take away ${T} is?`));
+    st.push(S_BACK(`Oops! Santa only wanted ${b}. We sent ${n} extra. Tap them to bring them back home!`));
+    st.push(S_FIN(`They came back home, so our shop gets more. Plus! ${mid} plus ${n} is?`));
+  } else if (kind === 'back2'){
+    st.push(S_T(`${a} take away ${b}. Which friendly number is ${b} close to?`));
+    st.push(S_N(`Yes! Look at the arrow. ${b} plus what makes ${T}?`));
+    st.push(S_MID(`Yes! The easy part. ${a} take away ${T} is?`));
+    st.push(S_FIN(`Yes! We sent ${n} too many, so ${n} come back home. ${mid} plus ${n} is?`));
+  } else if (kind === 'more'){
+    st.push(S_T(`Santa wants ${b}. Which friendly number is ${b} close to?`));
+    st.push(S_N(`Yes! ${b} minus what makes ${T}?`));
+    st.push(S_TRAY(`Yes! Send Santa ${T}. Tap ${trays} whole trays.`));
+    st.push(S_MID(`How many are left in our shop? ${a} take away ${T} is?`));
+    st.push(S_SEND(`Hmm! Santa wanted ${b}, but we only sent ${T}. Santa needs ${n} more! Tap ${n} dumplings to send them.`));
+    st.push(S_FIN(`We sent ${n} more, so our shop has LESS. Minus! ${mid} minus ${n} is?`));
+  } else if (kind === 'more2'){
     P.cards = uniq([n, T, mid, ans]);
-    st.push({id:'T', input:'cards', answer:T, skill:'ten', say:`${a} take away ${b}. Look at the arrow: ${b} minus ${n}. Which card is ${b} minus ${n}?`, hint:nHint + ` So the card is ${T}.`});
+    st.push({id:'T', input:'cards', answer:T, skill:'ten', say:`${a} take away ${b}. Look at the arrow: ${b} minus ${n}. Which card is it?`, hint:nHint});
     st.push({id:'mid', input:'cards', answer:mid, skill:'easy', say:`Yes, ${T}! Now ${a} take away ${T} is? Find the card.`, hint:midHint});
-    st.push({id:'final', input:'cards', answer:ans, skill:'final', say:`Yes! Santa wanted ${b}, but we only took away ${T}. That's ${n} too few! Take away ${n} more. ${mid} minus ${n} is?`, hint:finHint});
+    st.push({id:'final', input:'cards', answer:ans, skill:'final', say:`Yes! Santa needs ${n} more, so our shop has less. ${mid} minus ${n} is? Find the card.`, hint:finHint});
   } else {
-    const pad = lvl === 5;
-    if (word) st.push({id:'word', input:'word', ch:word.ch, answer:word.ch.find(c => c === `${a} − ${b}`), skill:'word', say:word.text + ' Which number sentence matches the story?', hint:word.hint});
-    st.push({id:'T', input:pad ? 'pad' : 'choice', ch:[T - 10, T, T + 10], answer:T, skill:'ten', say:(word ? 'Yes! ' : '') + `${a} take away ${b}. Which friendly number is ${b} close to?`, hint:nearHint});
-    st.push({id:'adj', input:'sign', ch:back ? [adj, anti] : [anti, adj], answer:adj, skill:'dir', q:`${b} → ${T}: plus or minus?`, say:`Yes! We changed ${b} to ${T}. Did we go up, plus, or down, minus?`, hint:dirAdj});
-    st.push({id:'mid', input:pad ? 'pad' : 'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Yes, ${adj}! Now the easy part. ${a} take away ${T} is?`, hint:midHint});
-    st.push({id:'fix', input:'sign', ch:back ? [adj, anti] : [anti, adj], answer:adj, skill:'dir', q:'Same change rule! What do we do to the answer?', say:`Yes! Now the magic rule. We did ${adj} to ${b}. What do we do to ${mid}?`, hint:dirFix});
-    st.push({id:'final', input:pad ? 'pad' : 'choice', ch:finCh, answer:ans, skill:'final', say:`Yes, ${adj}! ${mid} ${back ? 'plus' : 'minus'} ${n} is?`, hint:finHint});
+    if (word) st.push({id:'word', input:'word', ch:word.ch, answer:`${a} − ${b}`, skill:'word', say:word.text + ' Which number sentence matches the story?', hint:word.hint});
+    st.push(S_T((word ? 'Yes! ' : '') + `${a} take away ${b}. Which friendly number is ${b} close to?`));
+    st.push(S_MID(`Yes! We send Santa ${T}. ${a} take away ${T} is?`));
+    st.push({id:'which', input:'which', answer:back ? 'back' : 'more', skill:'dir', say:`Santa wanted ${b}. We sent ${T}. Did Santa get too many, or too few?`, hint:back ? `${T} is more than ${b}. Santa got too many, so the extras come back home.` : `${T} is less than ${b}. Santa got too few, so we send more.`});
+    st.push(S_FIN(back ? `Yes! Too many, so ${n} come back home. Our shop gets more. ${mid} plus ${n} is?` : `Yes! Too few, so we send ${n} more. Our shop has less. ${mid} minus ${n} is?`));
   }
   P.steps = st;
   return P;
 }
 const cur = () => S.P && !S.P.done ? S.P.steps[S.P.si] : null;
+const reached = (P, id) => { const i = P.steps.findIndex(s => s.id === id); return P.done || (i >= 0 && P.si >= i); };
 
 /* ---------- views ---------- */
-function bigs(n, anim){ return Array.from({length:n}, (_, i) => `<span class="d big ${anim}" style="animation-delay:${anim === 'hop' ? i*.25 : 0}s">${i + 1}</span>`).join(''); }
-function shop(a, gone, label, cls, bigN, takeN){
-  const t = Math.floor(a/10), o = a % 10, fl = Math.min(takeN || 0, o), ft = (takeN || 0) - fl;
+function bigs(n, anim, act){ return Array.from({length:n}, (_, i) => act ? `<button class="d big tap glow" data-act="${act}" aria-label="Dumpling">tap</button>` : `<span class="d big ${anim}" style="animation-delay:${anim === 'hop' ? i*.2 : 0}s">${i + 1}</span>`).join(''); }
+function shop(P, gone, label, cls, fade, extraHtml, trayTap){
+  const a = P.a, t = Math.floor(a/10), o = a % 10;
+  let f = fade || 0; const lf = Math.min(f, o); f -= lf;
+  const tf = Array(t).fill(0); for (let i = t - 1 - gone; i >= 0 && f > 0; i--){ tf[i] = Math.min(10, f); f -= tf[i]; }
   let tr = '';
-  for (let i = 0; i < t; i++){ const g = i >= t - gone, last = i === t - gone - 1; let ds = ''; for (let j = 0; j < 10; j++) ds += `<i class="d${last && j >= 10 - ft ? ' out' : ''}"></i>`; tr += `<div class="tray${i % 2 ? ' g' : ''}${g ? ' gone' : ''}">${ds}</div>`; }
-  let lo = ''; for (let j = 0; j < o; j++) lo += `<i class="d${j >= o - fl ? ' out' : ''}"></i>`;
-  const bg = bigN ? `<span class="sep"></span>${bigs(bigN, S.fresh ? 'hop' : '')}` : '';
-  return `<section class="card" aria-label="Our shop"><div class="sh"><span class="lbl">${HOUSE} Our shop</span><span class="count ${cls || ''}">${label}</span></div>${t ? `<div class="trays">${tr}</div>` : ''}<div class="loose">${lo}${bg}</div></section>`;
+  for (let i = 0; i < t; i++){
+    const g = i >= t - gone; let ds = ''; for (let j = 0; j < 10; j++) ds += `<i class="d${j >= 10 - tf[i] ? ' out' : ''}"></i>`;
+    const cl = `tray${i % 2 ? ' g' : ''}${g ? ' gone' : ''}`;
+    tr += trayTap && !g ? `<button class="${cl} tap" data-act="tray" aria-label="Send this tray">${ds}</button>` : `<div class="${cl}">${ds}</div>`;
+  }
+  let lo = ''; for (let j = 0; j < o; j++) lo += `<i class="d${j >= o - lf ? ' out' : ''}"></i>`;
+  return `<section class="card" aria-label="Our shop"><div class="sh"><span class="lbl">${HOUSE} Our shop</span><span class="count ${cls || ''}">${label}</span></div>${t ? `<div class="trays">${tr}</div>` : ''}<div class="loose">${lo}${extraHtml ? `<span class="sep"></span>${extraHtml}` : ''}</div></section>`;
 }
 const sleigh = (text, ex) => `<section class="sleigh" aria-label="Santa's sleigh">${SLEIGH}<div class="sl"><b>${text}</b>${ex || ''}</div></section>`;
 function picture(P){
-  const f = P.filled, c = cur(), id = c ? c.id : null;
-  if (f.mid === undefined) return shop(P.a, 0, String(P.a)) + sleigh(`Santa wants ${P.b}`);
-  if (P.n === 0) return shop(P.a, P.T/10, P.done ? String(P.ans) : String(P.mid), 'good') + sleigh(`Santa has ${P.b}. Just right!`);
-  const moved = P.done || f.fix !== undefined || f.final !== undefined;
-  if (!moved) return shop(P.a, P.T/10, String(P.mid)) + sleigh(`Santa has ${P.T}. He wanted ${P.b}.`, `<div class="ex">${P.back ? bigs(P.n, 'glow') : '<span class="d big empty"></span>'.repeat(P.n)}<span>${P.n} too ${P.back ? 'many' : 'few'}</span></div>`);
-  const label = P.done ? String(P.ans) : `${P.mid} ${P.back ? '+' : '−'} ?`, cls = P.done ? 'good' : '';
-  return P.back ? shop(P.a, P.T/10, label, cls, P.n, 0) + sleigh(`Santa has ${P.b}. Just right!`)
-                : shop(P.a, P.T/10, label, cls, 0, P.n) + sleigh(`Santa has ${P.b}. Just right!`, `<div class="ex">${bigs(P.n, S.fresh ? 'hop' : '')}<span>we took ${P.n} more</span></div>`);
+  const c = cur(), id = c ? c.id : null, f = P.filled;
+  const usesTrays = P.steps.some(s => s.id === 'trays'), usesMove = P.steps.some(s => s.id === 'extras' || s.id === 'sendmore');
+  const gone = usesTrays ? P.gone : (f.mid !== undefined ? P.T/10 : 0);
+  const moved = usesMove ? P.moved : (P.done ? P.n : 0);
+  if (id === 'slow') return shop(P, 0, S.slowN ? String(P.a - S.slowN) : String(P.a), S.slowN ? 'slow' : '', S.slowN) + sleigh(`Santa wants ${P.b}`, S.slowN ? `<div class="ex"><span>The elf counted ${S.slowN}…</span></div>` : '');
+  if (gone < P.T/10) return shop(P, gone, gone ? '?' : String(P.a), '', 0, '', id === 'trays') + sleigh(gone ? `Santa has ${gone*10}… he wants ${P.b}` : `Santa wants ${P.b}`);
+  if (f.mid === undefined) return shop(P, gone, '?') + sleigh(`Santa has ${P.T}. He wanted ${P.b}.`);
+  const label = P.done ? String(P.ans) : String(P.mid), cls = P.done ? 'good' : '';
+  const fresh = S.fresh ? 'hop' : '';
+  if (P.back){
+    const home = moved ? bigs(moved, fresh) : '';
+    const left = P.n - moved;
+    const ex = left ? `<div class="ex">${bigs(left, 'glow', id === 'extras' ? 'backone' : '')}<span>${left} extra</span></div>` : '';
+    const txt = left ? (P.kind === 'mix' && id !== 'final' && !P.done && f.which === undefined ? `Santa has ${P.T}. He wanted ${P.b}.` : `Santa has ${P.T}. He only wanted ${P.b}!`) : `Santa has ${P.b}. Just right!`;
+    return shop(P, gone, label, cls, 0, home) + sleigh(txt, P.kind === 'mix' && f.which === undefined ? '' : ex);
+  }
+  const need = P.n - moved;
+  const sendBtns = id === 'sendmore' && need ? bigs(need, '', 'sendone') : '';
+  const slots = need ? `<div class="ex">${'<span class="d big empty"></span>'.repeat(need)}${moved ? bigs(moved, fresh) : ''}<span>needs ${need} more</span></div>` : `<div class="ex">${bigs(moved, fresh)}<span>we sent ${moved} more</span></div>`;
+  const txt = need ? (P.kind === 'mix' && f.which === undefined ? `Santa has ${P.T}. He wanted ${P.b}.` : `Santa has ${P.T}. He wanted ${P.b}!`) : `Santa has ${P.b}. Just right!`;
+  return shop(P, gone, label, cls, moved, sendBtns) + sleigh(txt, P.kind === 'mix' && f.which === undefined ? '' : slots);
 }
 function sheet(P){
   const c = cur(), id = c ? c.id : null, f = P.filled;
-  const B = (k, cls) => f[k] !== undefined ? `<span class="box ok ${cls || ''}">${f[k]}</span>` : k === id ? `<span class="box act ${cls || ''}">${P.typed}</span>` : `<span class="box ${cls || ''}"></span>`;
-  const has = k => f[k] !== undefined, at = i => P.si >= i || P.done;
-  const T = has('T') ? P.T : '?';
+  const B = (k, cls) => f[k] !== undefined ? `<span class="box ok ${cls || ''}">${f[k]}</span>` : k === id ? `<span class="box act ${cls || ''}"></span>` : `<span class="box ${cls || ''}"></span>`;
+  const v = (k, x) => f[k] !== undefined ? x : '?';
+  const L = (on, html) => `<div class="line${on ? '' : ' dim'}">${html}</div>`;
+  const sg = P.sg, cap = P.back ? `${P.n} came back home → our shop gets more → plus` : `we sent ${P.n} more → our shop has less → minus`;
   let h = '<section class="sheet" aria-label="Worksheet">';
-  if (P.lvl === 0){
-    h += has('which') ? `<div class="abrow">${P.a} − <span class="ring">${P.b}</span></div>` : `<div class="abrow"><button class="btn num${String(S.bad) === String(P.a) ? ' bad' : ''}" data-act="ans" data-v="${P.a}">${P.a}</button>−<button class="btn num${P.sm >= 2 ? ' hint' : ''}" data-act="ans" data-v="${P.b}">${P.b}</button></div>`;
-    const sg = P.back ? '+' : '−';
-    h += `<div class="line${at(1) ? '' : ' dim'}">${P.b} is close to ${B('T')}</div>`
-       + `<div class="line${at(2) ? '' : ' dim'}">${P.b} ${sg} ${B('n')} = ${T}</div>`
-       + `<div class="line${at(3) ? '' : ' dim'}">${P.a} − ${T} = ${B('mid')}</div>`
-       + `<div class="line${at(4) ? '' : ' dim'}"><small>${at(4) ? (P.back ? `We took away ${P.n} too many. Give ${P.n} back.` : `We took away ${P.n} too few. Take away ${P.n} more.`) : 'Fix it:'}</small></div>`
-       + `<div class="line${at(4) ? '' : ' dim'}">${has('mid') ? P.mid : '?'} ${sg} ${has('n') ? P.n : '?'} = ${B('final')}</div>`;
-  } else if (P.lvl === 1){
-    h += `<div class="line">${P.a} − ${P.b} = ${B('mid')}</div>`;
-  } else if (P.lvl === 2){
-    h += `<div class="line">${P.b} is close to ${B('T')}.</div>`
-       + `<div class="line${at(1) ? '' : ' dim'}">${P.b} + ${B('n')} = ${T}</div>`
-       + `<div class="line${at(2) ? '' : ' dim'}"><small>It's easy to find ${P.a} − ${T}.</small></div>`
-       + `<div class="line${at(2) ? '' : ' dim'}">${P.a} − ${T} = ${B('mid')}</div>`
-       + `<div class="line${at(3) ? '' : ' dim'}">${has('mid') ? P.mid : '?'} + ${has('n') ? P.n : '?'} = ${B('final')} <small>${at(3) ? `took ${P.n} too many, give ${P.n} back` : ''}</small></div>`;
+  if (P.kind === 'why'){
+    h += L(true, `<span>${P.a} − ${P.b} = ?</span>`)
+       + L(reached(P, 'trays'), `<small>${P.b} is close to <span class="hl">${P.T}</span>. Send ${P.T/10} trays.</small>`)
+       + L(reached(P, 'mid'), `${P.a} − ${P.T} = ${B('mid')}`)
+       + L(reached(P, 'final'), `<small>${reached(P, 'final') ? cap : 'Fix it:'}</small>`)
+       + L(reached(P, 'final'), `${v('mid', P.mid)} + ${P.n} = ${B('final')}`);
+  } else if (P.kind === 'back' || P.kind === 'more'){
+    h += L(true, `${P.b} is close to ${B('T')}.`)
+       + L(reached(P, 'n'), `${P.b} ${sg} ${B('n')} = ${v('T', P.T)}`)
+       + L(reached(P, 'mid'), `${P.a} − ${v('T', P.T)} = ${B('mid')}`)
+       + L(reached(P, 'final'), `<small>${reached(P, 'final') ? cap : 'Fix it:'}</small>`)
+       + L(reached(P, 'final'), `${v('mid', P.mid)} ${sg} ${v('n', P.n)} = ${B('final')}`);
   } else {
-    if (P.word){ h += `<div class="story">${P.word.text}</div>`; if (!has('word')) return h + '</section>'; }
-    const adjC = P.lvl === 3 ? `<span class="pr">${P.adj}</span>` : B('adj', 's');
-    const fixC = P.lvl === 3 ? `<span class="pr">${P.adj}</span>` : B('fix', 's');
+    if (P.word){ h += `<div class="story">${P.word.text}</div>`; if (f.word === undefined) return h + '</section>'; }
+    let adjC, fixC;
+    if (P.kind === 'back2'){ adjC = `+${B('n', 's')}`; fixC = reached(P, 'final') ? `<span class="pr">+${P.n}</span>` : '<span class="box s"></span>'; }
+    else if (P.kind === 'more2'){ adjC = `<span class="pr">−${P.n}</span>`; fixC = adjC; }
+    else { const ok = f.which !== undefined; adjC = ok ? `<span class="box ok s">${sg}${P.n}</span>` : '<span class="box s"></span>'; fixC = adjC; }
     const top = P.done ? `<span class="box ok">${P.ans}</span>` : '<span class="box"></span>';
-    const cells = [
-      P.a, '−', P.b, '=', top, '', '',
-      '', '', `<span class="arr c">↓${adjC}</span>`, '', '', '', '',
-      P.a, '−', B('T'), '=', B('mid'), '→', B('final'),
-      '', '', '', '', '', fixC, ''
-    ];
+    const cells = [P.a, '−', P.b, '=', top, '', '', '', '', `<span class="arr c">↓${adjC}</span>`, '', '', '', '', P.a, '−', B('T'), '=', B('mid'), '→', B('final'), '', '', '', '', '', fixC, ''];
     h += `<div class="agrid">${cells.map(x => `<div class="c">${x}</div>`).join('')}</div>`;
     if (P.done && P.word) h += `<div class="line"><small>${P.ans} ${P.word.unit}</small></div>`;
   }
@@ -310,14 +351,15 @@ function sheet(P){
 }
 function inputs(P){
   const c = cur(); if (!c) return '';
-  const hint = v => (c.input === 'sign' ? P.sm >= 1 : P.sm >= 2) && String(v) === String(c.answer) ? ' hint' : '';
+  const hint = v => P.sm >= (c.input === 'which' ? 1 : 2) && String(v) === String(c.answer) ? ' hint' : '';
   const bad = v => String(S.bad) === String(v) ? ' bad' : '';
-  if (c.input === 'ab') return '<div class="q">Tap the number we change.</div>';
+  if (c.input === 'slow') return S.timer ? '<div class="prog">Counting… one at a time…</div>' : `<button class="btn gold wide" data-act="slow">Watch the elf’s slow way</button>`;
+  if (c.input === 'trays') return `<div class="prog">${c.q}: ${P.gone} of ${P.T/10}</div>`;
+  if (c.input === 'backone' || c.input === 'sendone') return `<div class="prog">${c.q}: ${P.moved} of ${P.n}</div>`;
   if (c.input === 'choice') return `<div class="choices" style="--n:${c.ch.length}">${c.ch.map(v => `<button class="btn num${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}</button>`).join('')}</div>`;
-  if (c.input === 'sign') return `<div class="q">${c.q}</div><div class="choices" style="--n:2">${c.ch.map(v => `<button class="btn num${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}<small>${v[0] === '+' ? 'plus, add' : 'minus, take away'}</small></button>`).join('')}</div>`;
+  if (c.input === 'which') return `<div class="stack"><button class="btn wide${bad('back')}${hint('back')}" data-act="ans" data-v="back">Too many → bring extras back (+)</button><button class="btn wide${bad('more')}${hint('more')}" data-act="ans" data-v="more">Too few → send more (−)</button></div>`;
   if (c.input === 'word') return `<div class="stack">${c.ch.map(v => `<button class="btn num${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}</button>`).join('')}</div>`;
-  if (c.input === 'cards') return `<div class="choices" style="--n:${P.cards.length}">${P.cards.map(v => `<button class="btn num${P.used.includes(v) ? ' used' : ''}${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}</button>`).join('')}</div>`;
-  return `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k => `<button class="btn" data-act="key" data-v="${k}">${k}</button>`).join('')}<button class="btn" data-act="del" aria-label="Delete">⌫</button><button class="btn" data-act="key" data-v="0">0</button><button class="btn ok" data-act="enter" aria-label="Check">✓</button></div>`;
+  return `<div class="choices" style="--n:${P.cards.length}">${P.cards.map(v => `<button class="btn num${P.used.includes(v) ? ' used' : ''}${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}</button>`).join('')}</div>`;
 }
 const talk = () => `<div class="talk">${ELF()}<button class="bubble" data-act="replay" aria-label="Hear it again"><span>${S.line}</span>${SPKS}</button></div>`;
 const dots = () => `<div class="dots" aria-label="Problem ${S.idx + 1} of ${S.queue.length}">${S.queue.map((_, i) => `<i class="${i < S.idx ? 'on' : i === S.idx ? 'cur' : ''}"></i>`).join('')}</div>`;
@@ -326,13 +368,17 @@ function top(){
   const doneN = S.done.filter(Boolean).length;
   return `<div class="top"><button class="round lock" data-act="lock" aria-label="Grown-ups: press and hold">${LOCK}</button><div class="gifts" aria-label="${doneN} of 6 presents">${LV.map((l, i) => gift(!!S.done[i], 24, i === S.lvl && (S.screen === 'play' || S.screen === 'intro') && !S.done[i] ? 'cur' : '')).join('')}</div><div class="right"><span class="stars${S.starPop ? ' pop' : ''}" aria-label="${S.stars} stars">${STAR}${S.stars}</span><button class="round spk" data-act="replay" aria-label="Hear it again">${SPK}</button></div></div>`;
 }
-function showPic(P){ return P.lvl === 1 || P.lvl === 2 || P.lvl === 3 || P.pic; }
+function showPic(P){
+  if (P.word && P.filled.word === undefined) return false;
+  if (P.kind === 'why' || P.kind === 'back' || P.kind === 'more') return true;
+  const c = cur(); return P.pic || (P.kind === 'mix' && c && (c.id === 'which' || c.id === 'final')) || P.done;
+}
 function playScr(){
   const P = S.P;
   let h = talk() + dots() + sheet(P);
   if (P.done) h += `<div class="win">So, ${P.a} − ${P.b} = ${P.ans}</div><button class="btn gold" data-act="next">Next</button>`;
   else h += inputs(P);
-  if (showPic(P) && !(P.word && P.filled.word === undefined)) h += picture(P);
+  if (showPic(P)) h += picture(P);
   return h;
 }
 function panel(){
@@ -342,16 +388,16 @@ function panel(){
 function render(){
   let h = top();
   if (S.screen === 'title'){
-    const started = S.lvl > 0 || S.idx > 0 || S.stars > 0;
-    h += `${ELF('huge')}<h1>Santa’s Subtraction Shop</h1><p class="sub">Fill Santa’s dumpling orders with friendly numbers!</p><button class="btn gold" data-act="play">${started ? 'Keep playing' : 'Play'}</button>`;
+    const started = S.lvl > 0 || S.stars > 0;
+    h += `${ELF('huge')}<h1>Santa’s Subtraction Shop</h1><p class="sub">Fill Santa’s dumpling orders the fast way!</p><button class="btn gold" data-act="play">${started ? 'Keep playing' : 'Play'}</button>`;
   } else if (S.screen === 'intro'){
-    h += talk() + `<section class="card center"><div class="present">${gift(false, 110)}</div><div class="kicker">Level ${S.lvl + 1} of 6</div><h2>${LV[S.lvl].title}</h2>${S.lvl === 4 ? '<div class="rule">Same change, same way!</div>' : ''}</section><button class="btn gold" data-act="begin">Let’s go!</button>`;
+    h += talk() + `<section class="card center"><div class="present">${gift(false, 110)}</div><div class="kicker">Level ${S.lvl + 1} of 6</div><h2>${LV[S.lvl].title}</h2></section><button class="btn gold" data-act="begin">Let’s go!</button>`;
   } else if (S.screen === 'play'){
     h += playScr();
   } else if (S.screen === 'levelDone'){
     h += talk() + `<section class="card center"><div class="present">${gift(true, 110)}</div><h2>You earned a present!</h2><div class="kicker">${LV[S.lvl].title}: done</div></section><button class="btn gold" data-act="next">${S.lvl < LV.length - 1 ? 'Next level' : 'See my certificate'}</button>` + confetti();
   } else {
-    h += talk() + `<section class="card center cert"><div class="kicker">Santa’s Subtraction Shop</div><h2>Head Elf Certificate</h2><div>awarded to</div><div class="name">${KID}</div><div>for subtracting with compensation</div><div class="stars" style="margin:6px auto 0">${STAR}${S.stars} stars</div><div class="kicker">December 2026</div><div style="font-size:11px;color:#4F6A64">© 2026 Assunta Scotto</div></section><button class="btn gold" data-act="again">Play again</button>` + confetti();
+    h += talk() + `<section class="card center cert"><div class="kicker">Santa’s Subtraction Shop</div><h2>Head Elf Certificate</h2><div>awarded to</div><div class="name">${KID}</div><div>for subtracting with friendly numbers</div><div class="stars" style="margin:6px auto 0">${STAR}${S.stars} stars</div><div class="kicker">December 2026</div><div style="font-size:11px;color:#4F6A64">© 2026 Assunta Scotto</div></section><button class="btn gold" data-act="again">Play again</button>` + confetti();
   }
   h += FOOT;
   if (S.panel) h += panel();
@@ -360,22 +406,27 @@ function render(){
 
 /* ---------- flow ---------- */
 function setLine(t){ S.line = t; render(); speak(t); }
-function stat(skill, ok){ const s = S.stats[skill] || (S.stats[skill] = {ok:0, miss:0}); ok ? s.ok++ : s.miss++; }
-function startLevel(l){ S.lvl = l; S.queue = LV[l].list.slice(); S.idx = 0; S.streak = 0; S.extra = 0; S.screen = 'intro'; save(); setLine(LV[l].intro); }
-function startProblem(){ S.P = build(S.lvl, S.queue[S.idx]); S.bad = null; S.screen = 'play'; S.fresh = true; save(); setLine(cur().say); }
+function stat(skill, ok){ if (!skill) return; const s = S.stats[skill] || (S.stats[skill] = {ok:0, miss:0}); ok ? s.ok++ : s.miss++; }
+function stopTimer(){ if (S.timer){ clearInterval(S.timer); S.timer = null; } }
+function startLevel(l){ stopTimer(); S.lvl = l; S.queue = LV[l].list.slice(); S.idx = 0; S.streak = 0; S.extra = 0; S.screen = 'intro'; save(); setLine(LV[l].intro); }
+function startProblem(){ S.P = build(S.lvl, S.queue[S.idx], S.idx === 0); S.bad = null; S.slowN = 0; S.screen = 'play'; S.fresh = true; save(); setLine(cur().say); }
+function stepDone(){
+  const P = S.P, c = cur(); stat(c.skill, P.sm === 0);
+  P.si++; P.sm = 0; S.bad = null; S.fresh = true;
+  if (P.si >= P.steps.length) return finish();
+  setLine(cur().say);
+}
 function answer(v){
-  const P = S.P, c = cur(); if (!c) return;
+  const P = S.P, c = cur(); if (!c || c.answer === undefined) return;
   if (String(v) === String(c.answer)){
-    ding(); stat(c.skill, P.sm === 0);
-    P.filled[c.id] = c.input === 'ab' ? P.b : v;
+    ding();
+    if (c.input === 'which'){ P.filled.which = v; } else P.filled[c.id] = v;
     if (c.input === 'cards') P.used.push(Number(v));
-    P.si++; P.sm = 0; P.typed = ''; S.bad = null; S.fresh = true;
-    if (P.si >= P.steps.length) return finish();
-    setLine(cur().say);
+    stepDone();
   } else {
-    buzz(); P.sm++; P.miss++; S.bad = v; P.typed = '';
-    if (P.lvl >= 4 && c.skill !== 'word') P.pic = true;
-    setLine('Not quite! ' + c.hint + (c.input === 'pad' && P.sm >= 2 ? ` Type ${c.answer}.` : ''));
+    buzz(); P.sm++; P.miss++; S.bad = v;
+    if (c.skill !== 'word') P.pic = true;
+    setLine('Not quite! ' + c.hint);
   }
 }
 function finish(){
@@ -383,7 +434,7 @@ function finish(){
   S.streak = P.miss === 0 ? S.streak + 1 : 0;
   if (P.miss >= 2 && S.extra < LV[S.lvl].extra.length){ S.queue.push(LV[S.lvl].extra[S.extra]); S.extra++; }
   save();
-  setLine(`Ho ho ho! ${P.a} take away ${P.b} is ${P.ans}${P.word ? ' ' + P.word.unit : ''}!` + (P.miss === 0 ? ` Perfect, ${KID}!` : ' Great job!'));
+  setLine(`Ho ho ho! So, ${P.a} take away ${P.b} is ${P.ans}${P.word ? ' ' + P.word.unit : ''}!` + (P.miss === 0 ? ` Perfect, ${KID}!` : ' Great job!'));
 }
 function levelDone(skipped){ S.done[S.lvl] = true; S.screen = 'levelDone'; save(); jingle(); setLine((skipped ? `Wow, ${KID}! You're so good, you get to skip ahead! ` : `You earned a present, ${KID}! `) + `${LV[S.lvl].title}: done!`); }
 function next(){
@@ -396,23 +447,31 @@ function next(){
     else { S.screen = 'finish'; save(); jingle(); setLine(`You did it, ${KID}! You are Santa's official Head Elf!`); }
   }
 }
+function slowWay(){
+  const P = S.P; if (S.timer) return;
+  S.slowN = 0; render();
+  S.timer = setInterval(() => {
+    S.slowN++; tick(); render();
+    if (S.slowN >= P.b){ stopTimer(); setTimeout(() => { S.slowN = 0; stepDone(); }, 700); }
+  }, 120);
+}
 
 const app = document.getElementById('app');
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; audio();
-  const act = b.dataset.act, v = b.dataset.v;
+  const act = b.dataset.act, v = b.dataset.v, P = S.P, c = cur();
   if (act === 'replay') speak(S.line || 'Tap Play to start!');
   else if (act === 'play'){ if (S.done.filter(Boolean).length >= LV.length){ S.screen = 'finish'; setLine(`You are Santa's official Head Elf, ${KID}!`); } else startLevel(S.lvl); }
   else if (act === 'begin') startProblem();
+  else if (act === 'slow' && c && c.id === 'slow') slowWay();
+  else if (act === 'tray' && c && c.id === 'trays'){ P.gone++; whoosh(); if (P.gone >= P.T/10) stepDone(); else render(); }
+  else if ((act === 'backone' && c && c.id === 'extras') || (act === 'sendone' && c && c.id === 'sendmore')){ P.moved++; S.fresh = true; whoosh(); if (P.moved >= P.n) stepDone(); else render(); }
   else if (act === 'ans') answer(v);
-  else if (act === 'key'){ const P = S.P; if (P && P.typed.length < 2){ P.typed += v; click(); render(); } }
-  else if (act === 'del'){ const P = S.P; if (P){ P.typed = P.typed.slice(0, -1); render(); } }
-  else if (act === 'enter'){ const P = S.P; if (P && P.typed) answer(Number(P.typed)); }
   else if (act === 'next') next();
   else if (act === 'again'){ S.done = []; startLevel(0); }
   else if (act === 'jump'){ S.panel = false; startLevel(Number(v)); }
   else if (act === 'sound'){ S.sound = !S.sound; if (!S.sound) try { speechSynthesis.cancel(); } catch (er) {} save(); render(); }
-  else if (act === 'reset'){ S.lvl = 0; S.idx = 0; S.stars = 0; S.done = []; S.stats = {}; S.screen = 'title'; S.panel = false; S.line = ''; save(); render(); }
+  else if (act === 'reset'){ stopTimer(); S.lvl = 0; S.idx = 0; S.stars = 0; S.done = []; S.stats = {}; S.screen = 'title'; S.panel = false; S.line = ''; save(); render(); }
   else if (act === 'close'){ S.panel = false; render(); }
 });
 let holdT = null;
