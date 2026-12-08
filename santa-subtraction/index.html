@@ -221,6 +221,8 @@ function build(lvl, item){
     st.push({id:'which', input:'ab', answer:b, skill:'which', say:`${a} take away ${b}. Which number do we change into a friendly number? Tap it!`, hint:`We only change the number we take away. That's ${b}, the second number.`});
     st.push({id:'T', input:'choice', ch:[T - 10, T, T + 10], answer:T, skill:'ten', say:`Yes! We change ${b}. Which friendly number is ${b} close to?`, hint:nearHint});
     st.push({id:'n', input:'choice', ch:[nBase, nBase + 1, nBase + 2], answer:n, skill:'ten', say:back ? `Yes, ${T}! ${b} plus what makes ${T}?` : `Yes, ${T}! ${b} minus what makes ${T}?`, hint:nHint});
+    st.push({id:'mid', input:'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Yes, ${n}! Now the easy part. Taking away ${T} is easy. ${a} take away ${T} is?`, hint:midHint});
+    st.push({id:'final', input:'choice', ch:finCh, answer:ans, skill:'final', say:back ? `Yes! But we only wanted to take away ${b}, and we took away ${T}. That's ${n} too many, so we give ${n} back. ${mid} plus ${n} is?` : `Yes! But we wanted to take away ${b}, and we only took away ${T}. That's ${n} too few, so we take away ${n} more. ${mid} minus ${n} is?`, hint:finHint});
   } else if (lvl === 1){
     st.push({id:'mid', input:'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Our shop has ${a} dumplings. Santa wants ${b}. That's ${b/10} whole trays. ${a} take away ${b} is?`, hint:midHint});
   } else if (lvl === 2){
@@ -276,7 +278,12 @@ function sheet(P){
   let h = '<section class="sheet" aria-label="Worksheet">';
   if (P.lvl === 0){
     h += has('which') ? `<div class="abrow">${P.a} − <span class="ring">${P.b}</span></div>` : `<div class="abrow"><button class="btn num${String(S.bad) === String(P.a) ? ' bad' : ''}" data-act="ans" data-v="${P.a}">${P.a}</button>−<button class="btn num${P.sm >= 2 ? ' hint' : ''}" data-act="ans" data-v="${P.b}">${P.b}</button></div>`;
-    h += `<div class="line${at(1) ? '' : ' dim'}">${P.b} is close to ${B('T')}</div><div class="line${at(2) ? '' : ' dim'}">${P.b} ${P.back ? '+' : '−'} ${B('n')} = ${T}</div>`;
+    const sg = P.back ? '+' : '−';
+    h += `<div class="line${at(1) ? '' : ' dim'}">${P.b} is close to ${B('T')}</div>`
+       + `<div class="line${at(2) ? '' : ' dim'}">${P.b} ${sg} ${B('n')} = ${T}</div>`
+       + `<div class="line${at(3) ? '' : ' dim'}">${P.a} − ${T} = ${B('mid')}</div>`
+       + `<div class="line${at(4) ? '' : ' dim'}"><small>${at(4) ? (P.back ? `We took away ${P.n} too many. Give ${P.n} back.` : `We took away ${P.n} too few. Take away ${P.n} more.`) : 'Fix it:'}</small></div>`
+       + `<div class="line${at(4) ? '' : ' dim'}">${has('mid') ? P.mid : '?'} ${sg} ${has('n') ? P.n : '?'} = ${B('final')}</div>`;
   } else if (P.lvl === 1){
     h += `<div class="line">${P.a} − ${P.b} = ${B('mid')}</div>`;
   } else if (P.lvl === 2){
@@ -323,7 +330,7 @@ function showPic(P){ return P.lvl === 1 || P.lvl === 2 || P.lvl === 3 || P.pic; 
 function playScr(){
   const P = S.P;
   let h = talk() + dots() + sheet(P);
-  if (P.done) h += `<div class="win">${P.a} − ${P.b} = ${P.ans}</div><button class="btn gold" data-act="next">Next</button>`;
+  if (P.done) h += `<div class="win">So, ${P.a} − ${P.b} = ${P.ans}</div><button class="btn gold" data-act="next">Next</button>`;
   else h += inputs(P);
   if (showPic(P) && !(P.word && P.filled.word === undefined)) h += picture(P);
   return h;
