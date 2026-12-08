@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Santa’s Subtraction Shop</title>
+<meta name="claude:search" content="A Christmas phone game that teaches second graders subtraction with compensation, step by step, in the same layout as their math handout: friendly numbers, the arrow diagram, and number cards. An elf in a Santa hat reads everything aloud while the child fills Santa's dumpling orders. Six levels get harder as the child goes, adapt to mistakes, and end with a certificate.">
+<meta name="author" content="Assunta Scotto">
+<meta name="copyright" content="© 2026 Assunta Scotto. All rights reserved. Original work created December 7, 2026.">
+<meta name="creator" content="Assunta Scotto">
+<meta name="created" content="2026-12-07">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Santa's Subtraction Shop · © 2026 Assunta Scotto · original creator · created 2026-12-07
+   VOICE: warm, playful, read aloud; a 7-year-old never has to read to play.
+   IDEA: her own handout's boxes and arrows, filled in at a North Pole dumpling shop.
+   PICTURE: the worksheet diagram on top, trays of dumplings and Santa's sleigh below it.
+   COLOUR and TYPE: pine night green, Santa red, holly green, gold; Fredoka + Nunito.
+   LAYOUT: one phone column, big 64px answers at thumb height. */
+:root{--pine:#0F4F3C;--pine2:#0A3A2C;--red:#D62828;--red2:#A61E1E;--green:#1F7A4D;--green2:#17603C;--gold:#F2B705;--cream:#FFF7E8;--dough:#FFE6C7;--crust:#C98B52;--ink:#1F2D2A;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#072A20;font:800 16px/1.3 Nunito,system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #4FC3F7;outline-offset:2px}
+@keyframes hop{0%{transform:translateY(70px) scale(.5);opacity:0}65%{transform:translateY(-12px) scale(1.1);opacity:1}100%{transform:none;opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}50%{box-shadow:0 0 0 7px rgba(242,183,5,.6)}}
+@keyframes fall{0%{transform:translateY(-40px) rotate(0)}100%{transform:translateY(105vh) rotate(540deg)}}
+@keyframes drift{0%{transform:translateY(-20px)}100%{transform:translateY(105vh)}}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{position:relative;max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--pine);overflow:hidden;padding-top:env(safe-area-inset-top)}
+.lights{position:relative;height:24px}.lights svg{position:absolute;inset:0}
+.bulb{position:absolute;width:10px;height:13px;border-radius:5px 5px 6px 6px;animation:twinkle 2.4s ease-in-out infinite}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:0;border-radius:50%;background:rgba(255,255,255,.5);animation:drift linear infinite}
+#app{position:relative;display:flex;flex-direction:column;gap:10px;padding:0 16px calc(10px + env(safe-area-inset-bottom));min-height:calc(100dvh - 24px - env(safe-area-inset-top))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px;height:48px}
+.round{width:44px;height:44px;border-radius:22px;border:0;display:grid;place-items:center;flex:none}
+.lock{background:rgba(255,255,255,.12)}.lock.holding{background:rgba(242,183,5,.5)}
+.spk{background:#fff}
+.gifts{display:flex;gap:3px}.gifts svg{width:24px;height:24px}
+.gifts .cur{animation:pop 1.6s ease-in-out infinite alternate}
+.right{display:flex;align-items:center;gap:6px}
+.stars{height:38px;padding:0 10px;border-radius:19px;background:#fff;display:flex;align-items:center;gap:4px;font:600 17px Fredoka,sans-serif}
+.stars.pop svg{animation:pop .6s ease-out}
+.talk{display:flex;gap:8px;align-items:flex-end}
+.elf{position:relative;flex:none;width:58px;height:66px}
+.elf .hat{position:absolute;left:11px;top:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:24px solid var(--red);transform:rotate(-12deg)}
+.elf .pom{position:absolute;left:9px;top:-4px;width:11px;height:11px;border-radius:6px;background:#fff}
+.elf .brim{position:absolute;left:5px;top:19px;width:48px;height:9px;border-radius:5px;background:#fff}
+.elf .face{position:absolute;left:1px;top:24px;width:56px;height:42px;border-radius:50% 50% 44% 44%/62% 62% 38% 38%;background:var(--dough);border:3px solid var(--crust);display:flex;align-items:center;justify-content:center;gap:10px;padding-top:6px}
+.elf .face i{width:6px;height:6px;border-radius:3px;background:var(--ink)}
+.elf.huge{transform:scale(1.9);margin:34px auto 30px}
+.bubble{flex:1;min-height:66px;text-align:left;border:0;background:#fff;border-radius:18px 18px 18px 4px;padding:9px 12px;font:800 16px/1.3 Nunito,sans-serif;color:var(--ink);display:flex;gap:8px;align-items:center}
+.bubble span{flex:1}
+.dots{display:flex;justify-content:center;gap:6px;height:10px}
+.dots i{width:10px;height:10px;border-radius:5px;background:rgba(255,255,255,.25)}
+.dots i.on{background:var(--gold)}.dots i.cur{background:#fff}
+.sheet{background:#fff;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;font:700 25px Fredoka,sans-serif;color:var(--ink)}
+.line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;white-space:nowrap}
+.line.dim{opacity:.3}
+.line small{font:800 14px Nunito,sans-serif;color:var(--red2);white-space:normal}
+.story{font:800 17px/1.35 Nunito,sans-serif;white-space:normal}
+.box{display:inline-flex;align-items:center;justify-content:center;min-width:54px;height:44px;padding:0 6px;border-radius:12px;border:3px dashed #A9C9BD;color:var(--green2)}
+.box.act{border:3px solid var(--gold);background:#FFF6D6;animation:glow 1.4s ease-in-out infinite;color:var(--ink)}
+.box.ok{border:3px solid var(--green);background:#E7F4EE}
+.box.s{min-width:46px;height:34px;font-size:19px}
+.ring{border:3px solid var(--red);border-radius:50%;padding:0 6px}
+.agrid{display:grid;grid-template-columns:repeat(7,auto);align-items:center;justify-content:center;column-gap:6px;row-gap:4px;font:700 27px Fredoka,sans-serif}
+.agrid .c{display:flex;justify-content:center;align-items:center}
+.arr{font-size:20px;color:var(--red2);gap:2px}
+.pr{color:var(--red2);font-size:20px}
+.abrow{display:flex;align-items:center;justify-content:center;gap:12px;font:700 34px Fredoka,sans-serif}
+.abrow .btn{width:104px;font-size:34px}
+.card{background:#fff;border-radius:20px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.card.shake{animation:shake .4s}
+.sh{display:flex;align-items:center;justify-content:space-between}
+.lbl{display:flex;align-items:center;gap:6px;font:600 18px Fredoka,sans-serif;color:var(--green2)}
+.count{min-width:64px;height:38px;padding:0 10px;border-radius:12px;background:var(--green2);color:#fff;font:700 24px Fredoka,sans-serif;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.count.good{background:var(--green);animation:pop .5s}
+.trays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tray{background:var(--cream);border:3px solid var(--red);border-radius:10px;padding:5px 3px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;justify-items:center;transition:all .5s}
+.tray.g{border-color:var(--green)}
+.tray.gone{background:transparent;border-style:dashed;border-color:#D9C6B0}.tray.gone .d{opacity:0}
+.d{display:block;border-radius:50% 50% 44% 44%/70% 70% 30% 30%;background:var(--dough);border:1.5px solid var(--crust);transition:opacity .4s}
+.tray .d{width:8px;height:7px}
+.d.out{opacity:.18;border-style:dashed}
+.loose{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:30px}
+.loose>.d{width:18px;height:15px}
+.sep{width:2px;height:26px;background:#E6D3BE;margin:0 4px}
+.big{width:34px;height:28px;background:#FFD98A;border:2.5px solid var(--crust);display:grid;place-items:center;padding-top:5px;font:700 14px Fredoka,sans-serif;color:#6B3E12}
+.big.empty{background:transparent;border:2.5px dashed #FFE9A8}
+.hop{animation:hop .6s ease-out both}.glow{animation:glow 1.4s ease-in-out infinite}
+.sleigh{background:var(--pine2);border:2px dashed #3E8A70;border-radius:20px;padding:9px 12px;display:flex;align-items:center;gap:10px;min-height:54px;color:#fff}
+.sl{flex:1;display:flex;flex-direction:column;gap:5px;font-size:15px}
+.ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ex span:last-child{font-size:13px;color:#FFE9A8}
+.q{font:600 20px/1.25 Fredoka,sans-serif;color:#fff;text-align:center}
+.choices{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.btn{width:100%;height:64px;border-radius:18px;border:3px solid #fff;background:#fff;color:var(--ink);font:600 21px Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;transition:transform .1s}
+.btn:active{transform:scale(.96)}
+.btn.num{font-size:30px;font-weight:700}
+.btn small{font:800 12px Nunito,sans-serif;color:#4F6A64}
+.btn.gold{background:var(--gold)}
+.btn.bad{background:#FFE1DC;border-color:var(--red);animation:shake .35s}
+.btn.hint{border-color:var(--gold);animation:glow 1.2s ease-in-out infinite}
+.btn.used{opacity:.25;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad .btn{height:50px;font-size:26px;font-weight:700}
+.pad .ok{background:var(--gold)}
+.win{background:#fff;border-radius:18px;padding:10px;text-align:center;font:700 34px Fredoka,sans-serif;animation:pop .5s ease-out;white-space:nowrap}
+.center{align-items:center;text-align:center;padding:18px 14px}
+h1{margin:0;font:700 38px/1.05 Fredoka,sans-serif;color:#fff;text-align:center;text-wrap:balance}
+h2{margin:0;font:700 28px/1.1 Fredoka,sans-serif;color:var(--ink);text-wrap:balance}
+.sub{color:#DDEFE8;text-align:center;font-size:17px;margin:0}
+.kicker{font-size:14px;color:var(--green2)}
+.rule{font:700 18px Fredoka,sans-serif;color:var(--red2)}
+.present svg{width:110px;height:110px;animation:pop .7s ease-out}
+.cert{border:6px double var(--gold);background:var(--cream)}
+.cert h2{color:var(--red2)}
+.cert .name{font:700 40px Fredoka,sans-serif;color:var(--green2)}
+.cf{position:fixed;top:0;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall ease-in both;z-index:5}
+.foot{margin-top:auto;text-align:center;font:700 11px Nunito,sans-serif;color:#CFE6DD;padding-top:6px}
+.veil{position:fixed;inset:0;background:rgba(4,24,18,.85);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.panel{width:min(380px,100%);background:#fff;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:7px}
+.panel h3{margin:6px 0 2px;font:700 20px Fredoka,sans-serif}
+.panel .btn{height:46px;font-size:16px;border:2px solid #D7E6E0;flex-direction:row;justify-content:flex-start;padding:0 14px}
+.panel .btn.on{border-color:var(--green);background:#E7F4EE}
+.skill{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:4px 2px;border-bottom:1px solid #EEF3F1}
+.skill b{white-space:nowrap}.skill .bad{color:var(--red2)}
+</style>
+<div class="phone" data-creator="Assunta Scotto" data-created="2026-12-07">
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+  <main id="app" aria-live="polite"></main>
+</div>
+<script>
+{
+/* Santa's Subtraction Shop · © 2026 Assunta Scotto. All rights reserved.
+   Original game design, story, and code by Assunta Scotto, created December 7, 2026. */
+const KID = 'Auri';                  // child's name, change here
+const SAVE_KEY = 'acm_v1';
+console.log('%cSanta’s Subtraction Shop · © 2026 Assunta Scotto · original creator · created 12/07/2026', 'color:#D62828;font-weight:bold;font-size:13px');
+
+/* ---------- levels ---------- */
+const HATS = {text:'A store had 45 hats for sale. On Friday, 26 hats were still for sale. How many hats sold?', unit:'hats', ch:['45 + 26','45 − 26','26 − 45'], hint:'The store started with 45. Some sold and 26 were left. Sold means taken away: 45 − 26.'};
+const COOKIES = {text:'Mrs. Claus baked 72 cookies. The elves ate 34 of them. How many cookies are left?', unit:'cookies', ch:['72 − 34','34 − 72','72 + 34'], hint:'She started with 72. The elves ate 34. Ate means taken away: 72 − 34.'};
+const LV = [
+  {title:'Which number changes?', intro:`Hi ${KID}! Welcome to Santa's Subtraction Shop! First, the secret: we only change the number we TAKE AWAY. We make it a friendly number that ends in zero.`,
+   list:[[64,27],[53,28],[81,52],[72,39],[63,31]], extra:[[45,19],[92,53]]},
+  {title:'Easy take-away', intro:'Friendly numbers end in zero. Taking away a friendly number is easy. Just send whole trays of 10!',
+   list:[[64,30],[81,50],[75,40],[93,60]], extra:[[57,20],[86,40]]},
+  {title:'Too many? Give back!', intro:'Here are the steps from your homework! We take away a friendly number. If we took away too many, Santa gives some back.',
+   list:[[64,27],[72,39],[55,28],[83,47]], extra:[[47,18],[91,59]]},
+  {title:'Too few? Take more!', intro:'Now the number cards from your homework! If we took away too few, we take away a few more.',
+   list:[[81,52],[63,31],[74,41],[92,53]], extra:[[71,32],[85,41]]},
+  {title:'Same change rule', intro:'Here is the magic rule: whatever we do to the number we take away, we do the SAME to the answer! Plus goes with plus. Minus goes with minus.',
+   list:[[62,38],[71,42],[84,29],[93,61],[56,27],[65,33]], extra:[[73,48],[54,22]]},
+  {title:'Head elf', intro:`You are the head elf now, ${KID}! Type your own answers. Some are story problems. Tap the speaker if you need help.`,
+   list:[[69,37],[81,46],[45,26,HATS],[93,78],[72,34,COOKIES],[82,49]], extra:[[77,38],[61,23]]}
+];
+const SKILLS = {which:'Which number to change', ten:'Finding the friendly number', easy:'Easy take-away (tens)', dir:'Which way to fix (+ or −)', final:'Last step', word:'Story problems'};
+
+const S = {screen:'title', lvl:0, idx:0, queue:[], streak:0, extra:0, stars:0, done:[], stats:{}, sound:true, line:'', fresh:false, panel:false, starPop:false, bad:null, P:null};
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s){ S.lvl = s.lvl|0; S.idx = s.idx|0; S.stars = s.stars|0; S.done = Array.isArray(s.done) ? s.done : []; S.stats = s.stats || {}; S.sound = s.sound !== false; } } catch (e) {}
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({lvl:S.lvl, idx:S.idx, stars:S.stars, done:S.done, stats:S.stats, sound:S.sound})); } catch (e) {} }
+
+/* ---------- sound and voice ---------- */
+let ctx = null, voice = null;
+function audio(){ try { if (!ctx){ const A = window.AudioContext || window.webkitAudioContext; if (A) ctx = new A(); } if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {} return ctx; }
+function tones(fs, step, type, vol){ const c = audio(); if (!c || !S.sound) return; try { fs.forEach((f, i) => { if (!f) return; const o = c.createOscillator(), g = c.createGain(); o.type = type || 'triangle'; o.frequency.value = f; const t = c.currentTime + i*step; g.gain.setValueAtTime(vol || .18, t); g.gain.exponentialRampToValueAtTime(.001, t + step*.95); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + step); }); } catch (e) {} }
+const ding = () => tones([784, 1047], .12), buzz = () => tones([220, 185], .14, 'sine', .14), click = () => tones([660], .05, 'sine', .08);
+const jingle = () => tones([659,659,659,0,659,659,659,0,659,784,523,587,659], .16);
+function pickVoice(){ try { const vs = speechSynthesis.getVoices(); voice = vs.find(v => /Samantha|Karen|Moira|Google US English/.test(v.name)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null; } catch (e) {} }
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+function speak(t){ if (!S.sound || !t) return; try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/’/g, "'").replace(/−/g, ' minus ').replace(/\+/g, ' plus ')); if (voice) u.voice = voice; u.lang = 'en-US'; u.rate = .88; u.pitch = 1.15; s.speak(u); } catch (e) {} }
+
+/* ---------- pictures ---------- */
+const STAR  = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#F2B705" stroke="#A87800" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
+const SPK   = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17603C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#17603C"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const SPKS  = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style="flex:none"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1F7A4D"/></svg>';
+const LOCK  = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CFE6DD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const HOUSE = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="#1F7A4D"/><rect x="9.5" y="14" width="5" height="7" fill="#FFF7E8"/></svg>';
+const SLEIGH= '<svg aria-hidden="true" width="52" height="34" viewBox="0 0 56 36" style="flex:none"><path d="M6 6 C 6 24, 12 26, 22 26 L 46 26 C 52 26, 52 18, 46 16 L 20 16 C 16 16, 14 12, 14 6 Z" fill="#D62828"/><path d="M4 31 L 50 31 C 54 31, 55 27, 52 25" fill="none" stroke="#F2B705" stroke-width="3" stroke-linecap="round"/><path d="M14 26 L 12 31 M 40 26 L 42 31" stroke="#F2B705" stroke-width="3"/></svg>';
+function gift(on, size, cls){ const c = on ? ['#D62828','#B01E1E','#F2B705'] : ['rgba(255,255,255,.18)','rgba(255,255,255,.26)','rgba(255,255,255,.4)']; return `<svg class="${cls || ''}" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2" fill="${c[0]}"/><rect x="2" y="6.5" width="20" height="4" rx="1.5" fill="${c[1]}"/><rect x="10.8" y="6.5" width="2.4" height="14.5" fill="${c[2]}"/><path d="M12 6.5 C 8 1.5, 4.5 5, 12 6.5 C 19.5 5, 16 1.5, 12 6.5" fill="none" stroke="${c[2]}" stroke-width="2"/></svg>`; }
+const ELF = cls => `<div class="elf ${cls || ''}" aria-hidden="true"><div class="hat"></div><div class="pom"></div><div class="brim"></div><div class="face"><i></i><i></i></div></div>`;
+const FOOT = '<div class="foot">© 2026 Assunta Scotto · Santa’s Subtraction Shop · created 12/07/2026</div>';
+
+/* ---------- maths ---------- */
+const uniq = xs => [...new Set(xs)].filter(x => x >= 0).sort((x, y) => x - y);
+const countOn   = (m, n) => Array.from({length:n}, (_, i) => m + i + 1).join(', ');
+const countBack = (m, n) => Array.from({length:n}, (_, i) => m - i - 1).join(', ');
+const tensBack  = (a, T) => Array.from({length:T/10}, (_, i) => a - 10*(i + 1)).join(', ');
+const midCh = m => uniq([m, m + 10, m >= 10 ? m - 10 : m + 20]);
+
+function build(lvl, item){
+  const [a, b, word] = item, T = Math.round(b/10)*10, d = T - b, n = Math.abs(d), back = d > 0, mid = a - T, ans = a - b;
+  const sg = back ? '+' : '−', adj = sg + n, anti = (back ? '−' : '+') + n;
+  const P = {lvl, a, b, T, n, back, mid, ans, adj, anti, word, filled:{}, si:0, miss:0, sm:0, typed:'', used:[], pic:false, done:false};
+  const lo = Math.floor(b/10)*10;
+  const nearHint = `${b} is between ${lo} and ${lo + 10}. It is closer to ${T}.`;
+  const nHint = back ? `Count up from ${b} to ${T}: ${countOn(b, n)}. That's ${n} hops.` : `Count down from ${b} to ${T}: ${countBack(b, n)}. That's ${n} hops.`;
+  const midHint = `Count back by tens from ${a}: ${tensBack(a, T)}.`;
+  const finHint = back ? `Start at ${mid} and count on ${n}: ${countOn(mid, n)}.` : `Start at ${mid} and count back ${n}: ${countBack(mid, n)}.`;
+  const dirAdj = back ? `We went UP from ${b} to ${T}. Up means plus: ${adj}.` : `We went DOWN from ${b} to ${T}. Down means minus: ${adj}.`;
+  const dirFix = `Same change rule! We did ${adj} to ${b}, so we do ${adj} to the answer.` + (back ? ` We took away ${n} too many, so Santa gives ${n} back.` : ` We took away ${n} too few, so we take away ${n} more.`);
+  const finCh = uniq([ans, back ? ans - 2*n : ans + 2*n, ans + 1]);
+  const nBase = Math.max(1, n - 1);
+  const st = [];
+  if (lvl === 0){
+    st.push({id:'which', input:'ab', answer:b, skill:'which', say:`${a} take away ${b}. Which number do we change into a friendly number? Tap it!`, hint:`We only change the number we take away. That's ${b}, the second number.`});
+    st.push({id:'T', input:'choice', ch:[T - 10, T, T + 10], answer:T, skill:'ten', say:`Yes! We change ${b}. Which friendly number is ${b} close to?`, hint:nearHint});
+    st.push({id:'n', input:'choice', ch:[nBase, nBase + 1, nBase + 2], answer:n, skill:'ten', say:back ? `Yes, ${T}! ${b} plus what makes ${T}?` : `Yes, ${T}! ${b} minus what makes ${T}?`, hint:nHint});
+  } else if (lvl === 1){
+    st.push({id:'mid', input:'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Our shop has ${a} dumplings. Santa wants ${b}. That's ${b/10} whole trays. ${a} take away ${b} is?`, hint:midHint});
+  } else if (lvl === 2){
+    st.push({id:'T', input:'choice', ch:[T - 10, T, T + 10], answer:T, skill:'ten', say:`${a} take away ${b}. Our shop has ${a}. Santa wants ${b}. Which friendly number is ${b} close to?`, hint:nearHint});
+    st.push({id:'n', input:'choice', ch:[nBase, nBase + 1, nBase + 2], answer:n, skill:'ten', say:`Yes! ${b} plus what makes ${T}?`, hint:nHint});
+    st.push({id:'mid', input:'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Yes! Taking away ${T} is easy. ${a} take away ${T} is?`, hint:midHint});
+    st.push({id:'final', input:'choice', ch:finCh, answer:ans, skill:'final', say:`Yes! But Santa wanted ${b}, and we took away ${T}. That's ${n} too many! Santa gives ${n} back. ${mid} plus ${n} is?`, hint:finHint});
+  } else if (lvl === 3){
+    P.cards = uniq([n, T, mid, ans]);
+    st.push({id:'T', input:'cards', answer:T, skill:'ten', say:`${a} take away ${b}. Look at the arrow: ${b} minus ${n}. Which card is ${b} minus ${n}?`, hint:nHint + ` So the card is ${T}.`});
+    st.push({id:'mid', input:'cards', answer:mid, skill:'easy', say:`Yes, ${T}! Now ${a} take away ${T} is? Find the card.`, hint:midHint});
+    st.push({id:'final', input:'cards', answer:ans, skill:'final', say:`Yes! Santa wanted ${b}, but we only took away ${T}. That's ${n} too few! Take away ${n} more. ${mid} minus ${n} is?`, hint:finHint});
+  } else {
+    const pad = lvl === 5;
+    if (word) st.push({id:'word', input:'word', ch:word.ch, answer:word.ch.find(c => c === `${a} − ${b}`), skill:'word', say:word.text + ' Which number sentence matches the story?', hint:word.hint});
+    st.push({id:'T', input:pad ? 'pad' : 'choice', ch:[T - 10, T, T + 10], answer:T, skill:'ten', say:(word ? 'Yes! ' : '') + `${a} take away ${b}. Which friendly number is ${b} close to?`, hint:nearHint});
+    st.push({id:'adj', input:'sign', ch:back ? [adj, anti] : [anti, adj], answer:adj, skill:'dir', q:`${b} → ${T}: plus or minus?`, say:`Yes! We changed ${b} to ${T}. Did we go up, plus, or down, minus?`, hint:dirAdj});
+    st.push({id:'mid', input:pad ? 'pad' : 'choice', ch:midCh(mid), answer:mid, skill:'easy', say:`Yes, ${adj}! Now the easy part. ${a} take away ${T} is?`, hint:midHint});
+    st.push({id:'fix', input:'sign', ch:back ? [adj, anti] : [anti, adj], answer:adj, skill:'dir', q:'Same change rule! What do we do to the answer?', say:`Yes! Now the magic rule. We did ${adj} to ${b}. What do we do to ${mid}?`, hint:dirFix});
+    st.push({id:'final', input:pad ? 'pad' : 'choice', ch:finCh, answer:ans, skill:'final', say:`Yes, ${adj}! ${mid} ${back ? 'plus' : 'minus'} ${n} is?`, hint:finHint});
+  }
+  P.steps = st;
+  return P;
+}
+const cur = () => S.P && !S.P.done ? S.P.steps[S.P.si] : null;
+
+/* ---------- views ---------- */
+function bigs(n, anim){ return Array.from({length:n}, (_, i) => `<span class="d big ${anim}" style="animation-delay:${anim === 'hop' ? i*.25 : 0}s">${i + 1}</span>`).join(''); }
+function shop(a, gone, label, cls, bigN, takeN){
+  const t = Math.floor(a/10), o = a % 10, fl = Math.min(takeN || 0, o), ft = (takeN || 0) - fl;
+  let tr = '';
+  for (let i = 0; i < t; i++){ const g = i >= t - gone, last = i === t - gone - 1; let ds = ''; for (let j = 0; j < 10; j++) ds += `<i class="d${last && j >= 10 - ft ? ' out' : ''}"></i>`; tr += `<div class="tray${i % 2 ? ' g' : ''}${g ? ' gone' : ''}">${ds}</div>`; }
+  let lo = ''; for (let j = 0; j < o; j++) lo += `<i class="d${j >= o - fl ? ' out' : ''}"></i>`;
+  const bg = bigN ? `<span class="sep"></span>${bigs(bigN, S.fresh ? 'hop' : '')}` : '';
+  return `<section class="card" aria-label="Our shop"><div class="sh"><span class="lbl">${HOUSE} Our shop</span><span class="count ${cls || ''}">${label}</span></div>${t ? `<div class="trays">${tr}</div>` : ''}<div class="loose">${lo}${bg}</div></section>`;
+}
+const sleigh = (text, ex) => `<section class="sleigh" aria-label="Santa's sleigh">${SLEIGH}<div class="sl"><b>${text}</b>${ex || ''}</div></section>`;
+function picture(P){
+  const f = P.filled, c = cur(), id = c ? c.id : null;
+  if (f.mid === undefined) return shop(P.a, 0, String(P.a)) + sleigh(`Santa wants ${P.b}`);
+  if (P.n === 0) return shop(P.a, P.T/10, P.done ? String(P.ans) : String(P.mid), 'good') + sleigh(`Santa has ${P.b}. Just right!`);
+  const moved = P.done || f.fix !== undefined || f.final !== undefined;
+  if (!moved) return shop(P.a, P.T/10, String(P.mid)) + sleigh(`Santa has ${P.T}. He wanted ${P.b}.`, `<div class="ex">${P.back ? bigs(P.n, 'glow') : '<span class="d big empty"></span>'.repeat(P.n)}<span>${P.n} too ${P.back ? 'many' : 'few'}</span></div>`);
+  const label = P.done ? String(P.ans) : `${P.mid} ${P.back ? '+' : '−'} ?`, cls = P.done ? 'good' : '';
+  return P.back ? shop(P.a, P.T/10, label, cls, P.n, 0) + sleigh(`Santa has ${P.b}. Just right!`)
+                : shop(P.a, P.T/10, label, cls, 0, P.n) + sleigh(`Santa has ${P.b}. Just right!`, `<div class="ex">${bigs(P.n, S.fresh ? 'hop' : '')}<span>we took ${P.n} more</span></div>`);
+}
+function sheet(P){
+  const c = cur(), id = c ? c.id : null, f = P.filled;
+  const B = (k, cls) => f[k] !== undefined ? `<span class="box ok ${cls || ''}">${f[k]}</span>` : k === id ? `<span class="box act ${cls || ''}">${P.typed}</span>` : `<span class="box ${cls || ''}"></span>`;
+  const has = k => f[k] !== undefined, at = i => P.si >= i || P.done;
+  const T = has('T') ? P.T : '?';
+  let h = '<section class="sheet" aria-label="Worksheet">';
+  if (P.lvl === 0){
+    h += has('which') ? `<div class="abrow">${P.a} − <span class="ring">${P.b}</span></div>` : `<div class="abrow"><button class="btn num${String(S.bad) === String(P.a) ? ' bad' : ''}" data-act="ans" data-v="${P.a}">${P.a}</button>−<button class="btn num${P.sm >= 2 ? ' hint' : ''}" data-act="ans" data-v="${P.b}">${P.b}</button></div>`;
+    h += `<div class="line${at(1) ? '' : ' dim'}">${P.b} is close to ${B('T')}</div><div class="line${at(2) ? '' : ' dim'}">${P.b} ${P.back ? '+' : '−'} ${B('n')} = ${T}</div>`;
+  } else if (P.lvl === 1){
+    h += `<div class="line">${P.a} − ${P.b} = ${B('mid')}</div>`;
+  } else if (P.lvl === 2){
+    h += `<div class="line">${P.b} is close to ${B('T')}.</div>`
+       + `<div class="line${at(1) ? '' : ' dim'}">${P.b} + ${B('n')} = ${T}</div>`
+       + `<div class="line${at(2) ? '' : ' dim'}"><small>It's easy to find ${P.a} − ${T}.</small></div>`
+       + `<div class="line${at(2) ? '' : ' dim'}">${P.a} − ${T} = ${B('mid')}</div>`
+       + `<div class="line${at(3) ? '' : ' dim'}">${has('mid') ? P.mid : '?'} + ${has('n') ? P.n : '?'} = ${B('final')} <small>${at(3) ? `took ${P.n} too many, give ${P.n} back` : ''}</small></div>`;
+  } else {
+    if (P.word){ h += `<div class="story">${P.word.text}</div>`; if (!has('word')) return h + '</section>'; }
+    const adjC = P.lvl === 3 ? `<span class="pr">${P.adj}</span>` : B('adj', 's');
+    const fixC = P.lvl === 3 ? `<span class="pr">${P.adj}</span>` : B('fix', 's');
+    const top = P.done ? `<span class="box ok">${P.ans}</span>` : '<span class="box"></span>';
+    const cells = [
+      P.a, '−', P.b, '=', top, '', '',
+      '', '', `<span class="arr c">↓${adjC}</span>`, '', '', '', '',
+      P.a, '−', B('T'), '=', B('mid'), '→', B('final'),
+      '', '', '', '', '', fixC, ''
+    ];
+    h += `<div class="agrid">${cells.map(x => `<div class="c">${x}</div>`).join('')}</div>`;
+    if (P.done && P.word) h += `<div class="line"><small>${P.ans} ${P.word.unit}</small></div>`;
+  }
+  return h + '</section>';
+}
+function inputs(P){
+  const c = cur(); if (!c) return '';
+  const hint = v => (c.input === 'sign' ? P.sm >= 1 : P.sm >= 2) && String(v) === String(c.answer) ? ' hint' : '';
+  const bad = v => String(S.bad) === String(v) ? ' bad' : '';
+  if (c.input === 'ab') return '<div class="q">Tap the number we change.</div>';
+  if (c.input === 'choice') return `<div class="choices" style="--n:${c.ch.length}">${c.ch.map(v => `<button class="btn num${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}</button>`).join('')}</div>`;
+  if (c.input === 'sign') return `<div class="q">${c.q}</div><div class="choices" style="--n:2">${c.ch.map(v => `<button class="btn num${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}<small>${v[0] === '+' ? 'plus, add' : 'minus, take away'}</small></button>`).join('')}</div>`;
+  if (c.input === 'word') return `<div class="stack">${c.ch.map(v => `<button class="btn num${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}</button>`).join('')}</div>`;
+  if (c.input === 'cards') return `<div class="choices" style="--n:${P.cards.length}">${P.cards.map(v => `<button class="btn num${P.used.includes(v) ? ' used' : ''}${bad(v)}${hint(v)}" data-act="ans" data-v="${v}">${v}</button>`).join('')}</div>`;
+  return `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(k => `<button class="btn" data-act="key" data-v="${k}">${k}</button>`).join('')}<button class="btn" data-act="del" aria-label="Delete">⌫</button><button class="btn" data-act="key" data-v="0">0</button><button class="btn ok" data-act="enter" aria-label="Check">✓</button></div>`;
+}
+const talk = () => `<div class="talk">${ELF()}<button class="bubble" data-act="replay" aria-label="Hear it again"><span>${S.line}</span>${SPKS}</button></div>`;
+const dots = () => `<div class="dots" aria-label="Problem ${S.idx + 1} of ${S.queue.length}">${S.queue.map((_, i) => `<i class="${i < S.idx ? 'on' : i === S.idx ? 'cur' : ''}"></i>`).join('')}</div>`;
+function confetti(){ const cc = ['#F2B705','#D62828','#4FC3F7','#FFFFFF','#1F7A4D']; return Array.from({length:22}, (_, i) => `<span class="cf" aria-hidden="true" style="left:${(i*4.6 + 1).toFixed(1)}%;background:${cc[i % 5]};animation-duration:${1.8 + (i % 4)*.45}s;animation-delay:${(i % 6)*.13}s"></span>`).join(''); }
+function top(){
+  const doneN = S.done.filter(Boolean).length;
+  return `<div class="top"><button class="round lock" data-act="lock" aria-label="Grown-ups: press and hold">${LOCK}</button><div class="gifts" aria-label="${doneN} of 6 presents">${LV.map((l, i) => gift(!!S.done[i], 24, i === S.lvl && (S.screen === 'play' || S.screen === 'intro') && !S.done[i] ? 'cur' : '')).join('')}</div><div class="right"><span class="stars${S.starPop ? ' pop' : ''}" aria-label="${S.stars} stars">${STAR}${S.stars}</span><button class="round spk" data-act="replay" aria-label="Hear it again">${SPK}</button></div></div>`;
+}
+function showPic(P){ return P.lvl === 1 || P.lvl === 2 || P.lvl === 3 || P.pic; }
+function playScr(){
+  const P = S.P;
+  let h = talk() + dots() + sheet(P);
+  if (P.done) h += `<div class="win">${P.a} − ${P.b} = ${P.ans}</div><button class="btn gold" data-act="next">Next</button>`;
+  else h += inputs(P);
+  if (showPic(P) && !(P.word && P.filled.word === undefined)) h += picture(P);
+  return h;
+}
+function panel(){
+  const rows = Object.keys(SKILLS).map(k => { const s = S.stats[k] || {ok:0, miss:0}; return `<div class="skill"><span>${SKILLS[k]}</span><b>✓ ${s.ok} <span class="${s.miss ? 'bad' : ''}">✗ ${s.miss}</span></b></div>`; }).join('');
+  return `<div class="veil"><div class="panel" role="dialog" aria-label="Grown-ups"><h3>Grown-ups</h3><div style="font-size:13px;color:#4F6A64">✓ right the first time · ✗ needed another try</div>${rows}<h3>Jump to a level</h3>${LV.map((l, i) => `<button class="btn${i === S.lvl ? ' on' : ''}" data-act="jump" data-v="${i}">${i + 1}. ${l.title}${S.done[i] ? ' ✓' : ''}</button>`).join('')}<button class="btn" data-act="sound">Sound and voice: ${S.sound ? 'on' : 'off'}</button><button class="btn" data-act="reset">Start over and clear scores</button><button class="btn gold" data-act="close" style="justify-content:center">Close</button></div></div>`;
+}
+function render(){
+  let h = top();
+  if (S.screen === 'title'){
+    const started = S.lvl > 0 || S.idx > 0 || S.stars > 0;
+    h += `${ELF('huge')}<h1>Santa’s Subtraction Shop</h1><p class="sub">Fill Santa’s dumpling orders with friendly numbers!</p><button class="btn gold" data-act="play">${started ? 'Keep playing' : 'Play'}</button>`;
+  } else if (S.screen === 'intro'){
+    h += talk() + `<section class="card center"><div class="present">${gift(false, 110)}</div><div class="kicker">Level ${S.lvl + 1} of 6</div><h2>${LV[S.lvl].title}</h2>${S.lvl === 4 ? '<div class="rule">Same change, same way!</div>' : ''}</section><button class="btn gold" data-act="begin">Let’s go!</button>`;
+  } else if (S.screen === 'play'){
+    h += playScr();
+  } else if (S.screen === 'levelDone'){
+    h += talk() + `<section class="card center"><div class="present">${gift(true, 110)}</div><h2>You earned a present!</h2><div class="kicker">${LV[S.lvl].title}: done</div></section><button class="btn gold" data-act="next">${S.lvl < LV.length - 1 ? 'Next level' : 'See my certificate'}</button>` + confetti();
+  } else {
+    h += talk() + `<section class="card center cert"><div class="kicker">Santa’s Subtraction Shop</div><h2>Head Elf Certificate</h2><div>awarded to</div><div class="name">${KID}</div><div>for subtracting with compensation</div><div class="stars" style="margin:6px auto 0">${STAR}${S.stars} stars</div><div class="kicker">December 2026</div><div style="font-size:11px;color:#4F6A64">© 2026 Assunta Scotto</div></section><button class="btn gold" data-act="again">Play again</button>` + confetti();
+  }
+  h += FOOT;
+  if (S.panel) h += panel();
+  app.innerHTML = h; S.fresh = false; S.starPop = false;
+}
+
+/* ---------- flow ---------- */
+function setLine(t){ S.line = t; render(); speak(t); }
+function stat(skill, ok){ const s = S.stats[skill] || (S.stats[skill] = {ok:0, miss:0}); ok ? s.ok++ : s.miss++; }
+function startLevel(l){ S.lvl = l; S.queue = LV[l].list.slice(); S.idx = 0; S.streak = 0; S.extra = 0; S.screen = 'intro'; save(); setLine(LV[l].intro); }
+function startProblem(){ S.P = build(S.lvl, S.queue[S.idx]); S.bad = null; S.screen = 'play'; S.fresh = true; save(); setLine(cur().say); }
+function answer(v){
+  const P = S.P, c = cur(); if (!c) return;
+  if (String(v) === String(c.answer)){
+    ding(); stat(c.skill, P.sm === 0);
+    P.filled[c.id] = c.input === 'ab' ? P.b : v;
+    if (c.input === 'cards') P.used.push(Number(v));
+    P.si++; P.sm = 0; P.typed = ''; S.bad = null; S.fresh = true;
+    if (P.si >= P.steps.length) return finish();
+    setLine(cur().say);
+  } else {
+    buzz(); P.sm++; P.miss++; S.bad = v; P.typed = '';
+    if (P.lvl >= 4 && c.skill !== 'word') P.pic = true;
+    setLine('Not quite! ' + c.hint + (c.input === 'pad' && P.sm >= 2 ? ` Type ${c.answer}.` : ''));
+  }
+}
+function finish(){
+  const P = S.P; P.done = true; S.stars++; S.starPop = true;
+  S.streak = P.miss === 0 ? S.streak + 1 : 0;
+  if (P.miss >= 2 && S.extra < LV[S.lvl].extra.length){ S.queue.push(LV[S.lvl].extra[S.extra]); S.extra++; }
+  save();
+  setLine(`Ho ho ho! ${P.a} take away ${P.b} is ${P.ans}${P.word ? ' ' + P.word.unit : ''}!` + (P.miss === 0 ? ` Perfect, ${KID}!` : ' Great job!'));
+}
+function levelDone(skipped){ S.done[S.lvl] = true; S.screen = 'levelDone'; save(); jingle(); setLine((skipped ? `Wow, ${KID}! You're so good, you get to skip ahead! ` : `You earned a present, ${KID}! `) + `${LV[S.lvl].title}: done!`); }
+function next(){
+  if (S.screen === 'play'){
+    S.idx++;
+    const skip = S.streak >= 3 && S.idx >= 3 && S.idx < S.queue.length;
+    if (S.idx >= S.queue.length || skip) levelDone(skip); else startProblem();
+  } else if (S.screen === 'levelDone'){
+    if (S.lvl < LV.length - 1) startLevel(S.lvl + 1);
+    else { S.screen = 'finish'; save(); jingle(); setLine(`You did it, ${KID}! You are Santa's official Head Elf!`); }
+  }
+}
+
+const app = document.getElementById('app');
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; audio();
+  const act = b.dataset.act, v = b.dataset.v;
+  if (act === 'replay') speak(S.line || 'Tap Play to start!');
+  else if (act === 'play'){ if (S.done.filter(Boolean).length >= LV.length){ S.screen = 'finish'; setLine(`You are Santa's official Head Elf, ${KID}!`); } else startLevel(S.lvl); }
+  else if (act === 'begin') startProblem();
+  else if (act === 'ans') answer(v);
+  else if (act === 'key'){ const P = S.P; if (P && P.typed.length < 2){ P.typed += v; click(); render(); } }
+  else if (act === 'del'){ const P = S.P; if (P){ P.typed = P.typed.slice(0, -1); render(); } }
+  else if (act === 'enter'){ const P = S.P; if (P && P.typed) answer(Number(P.typed)); }
+  else if (act === 'next') next();
+  else if (act === 'again'){ S.done = []; startLevel(0); }
+  else if (act === 'jump'){ S.panel = false; startLevel(Number(v)); }
+  else if (act === 'sound'){ S.sound = !S.sound; if (!S.sound) try { speechSynthesis.cancel(); } catch (er) {} save(); render(); }
+  else if (act === 'reset'){ S.lvl = 0; S.idx = 0; S.stars = 0; S.done = []; S.stats = {}; S.screen = 'title'; S.panel = false; S.line = ''; save(); render(); }
+  else if (act === 'close'){ S.panel = false; render(); }
+});
+let holdT = null;
+app.addEventListener('pointerdown', e => { const b = e.target.closest('[data-act=lock]'); if (!b) return; b.classList.add('holding'); holdT = setTimeout(() => { S.panel = true; render(); }, 1200); });
+['pointerup','pointerleave','pointercancel'].forEach(ev => app.addEventListener(ev, () => { clearTimeout(holdT); const b = app.querySelector('.lock.holding'); if (b) b.classList.remove('holding'); }));
+
+document.getElementById('snow').innerHTML = Array.from({length:18}, (_, i) => { const z = i % 3 ? 4 : 7; return `<i style="left:${(i*5.6 + 2).toFixed(1)}%;width:${z}px;height:${z}px;animation-duration:${9 + (i % 5)*3}s;animation-delay:-${(i*1.7).toFixed(1)}s"></i>`; }).join('');
+const bulbs = ['#F2B705','#D62828','#4FC3F7','#FFFFFF','#F2B705','#D62828','#4FC3F7','#FFFFFF','#F2B705'];
+document.getElementById('lights').innerHTML = '<svg width="100%" height="24" viewBox="0 0 430 24" preserveAspectRatio="none"><path d="M0 4 Q 54 18 108 6 T 216 6 T 324 6 T 430 4" fill="none" stroke="#0A3328" stroke-width="2"/></svg>' + bulbs.map((c, i) => `<span class="bulb" style="left:${(4 + i*11).toFixed(1)}%;top:${i % 2 ? 11 : 7}px;background:${c};box-shadow:0 0 8px ${c};animation-delay:${(i*.3).toFixed(1)}s"></span>`).join('');
+
+render();
+}
+</script>
+</body>
+</html>
